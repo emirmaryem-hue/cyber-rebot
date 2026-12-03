@@ -2,134 +2,269 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16324f">
 <title>خبير خيرات الخريف – Cyber Robot</title>
 <style>
-:root{--navy:#16324f;--blue:#2878a8;--mint:#eaf7f2;--gold:#e6b84a;--ink:#203040}
-*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;padding:22px 16px;text-align:center}
-h1{font-size:clamp(23px,5vw,34px);margin:0 0 8px}header p{margin:0;line-height:1.7}
-main{max-width:850px;margin:18px auto;padding:0 14px}
-.panel{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 20px #18324a12}
+:root{--navy:#16324f;--blue:#2878a8;--mint:#eaf7f2;--gold:#e6b84a;--ink:#203040;--bg:#f3f7fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 16px;text-align:center}
+h1{font-size:clamp(23px,5vw,34px);margin:0 0 8px}
+header p{margin:0;line-height:1.8}
+main{max-width:900px;margin:18px auto;padding:0 13px}
+.panel{background:#fff;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 5px 20px #18324a12}
 h2{font-size:20px;color:var(--navy);margin:0 0 12px}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-button,.filelabel{border:0;border-radius:12px;padding:13px 17px;background:var(--blue);color:white;font-size:16px;font-weight:bold;cursor:pointer}
-button.secondary{background:#e8f1f7;color:var(--navy)}button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button,.filelabel{border:0;border-radius:12px;padding:13px 16px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.secondary{background:#e8f1f7;color:var(--navy)}
+button.gold{background:#b98217}
+button:disabled{opacity:.5;cursor:not-allowed}
 input[type=file]{display:none}
-#preview{width:100%;max-height:380px;object-fit:contain;background:#eaf0f4;border-radius:14px;margin-top:12px;display:none}
-#status{background:var(--mint);padding:12px;border-radius:12px;line-height:1.7;margin-top:12px;min-height:48px}
-#answer{font-size:25px;font-weight:bold;color:var(--navy);text-align:center;padding:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
-.item{border:1px solid #e1eaf0;border-radius:14px;padding:12px;text-align:center;background:#fbfdff}
-.emoji{font-size:38px}.item strong{display:block;margin-top:6px}
-small{color:#617487;line-height:1.6;display:block;margin-top:8px}
+video,#preview{width:100%;max-height:370px;object-fit:contain;background:#eaf0f4;border-radius:14px;margin-top:12px}
+#preview{display:none}
+#status{background:var(--mint);padding:12px;border-radius:12px;line-height:1.8;margin-top:12px;min-height:48px;white-space:pre-line}
+#answer{font-size:25px;font-weight:800;color:var(--navy);text-align:center;padding:12px;line-height:1.8}
+.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.result{background:#f4f8fb;border:1px solid #e1eaf0;border-radius:13px;padding:11px;text-align:center}
+.result b{display:block;color:var(--navy);margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.item{border:1px solid #e1eaf0;border-radius:13px;padding:10px;text-align:center;background:#fbfdff}
+.emoji{font-size:32px}.item strong{display:block;margin-top:5px;font-size:14px}
+small,.note{color:#617487;line-height:1.7;display:block;margin-top:9px}
+.pill{display:inline-block;border-radius:999px;padding:4px 9px;background:#eaf7f2;color:#176b4b;font-size:12px;font-weight:700}
+.warning{background:#fff7e5;border:1px solid #f1d89c;border-radius:12px;padding:11px;line-height:1.7}
 footer{text-align:center;color:#617487;padding:20px;font-size:13px}
+@media(max-width:480px){.actions button,.filelabel{flex:1 1 44%}.panel{padding:14px}.result-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header>
-<h1>🍂 خَبِيرُ خَيْرَاتِ الْخَرِيفِ 🍎</h1>
-<p>تَعَرَّفْ عَلَى الْخُضَرِ وَالْغِلَالِ وَاسْتَمِعْ إِلَى أَسْمَائِهَا بِالْعَرَبِيَّةِ</p>
+  <h1>🍂 خَبِيرُ خَيْرَاتِ الْخَرِيفِ 🍎</h1>
+  <p>صَوِّرِ الْمَحْصُولَ، تَعَرَّفْ عَلَيْهِ، وَاسْتَمِعْ إِلَى اسْمِهِ وَتَصْنِيفِهِ</p>
 </header>
+
 <main>
 <section class="panel">
-<h2>📷 اِكْتَشِفِ الْمَحْصُولَ</h2>
-<div class="actions">
-<button id="start">تشغيل الكاميرا</button>
-<button id="stop" class="secondary" disabled>إيقاف الكاميرا</button>
-<label class="filelabel" for="photo">التقط صورة / اختر صورة</label>
-<input id="photo" type="file" accept="image/*" capture="environment">
-</div>
-<video id="video" autoplay playsinline style="display:none;width:100%;max-height:380px;border-radius:14px;margin-top:12px"></video>
-<canvas id="canvas" hidden></canvas>
-<img id="preview" alt="الصورة المختارة">
-<div class="actions" style="margin-top:12px">
-<button id="recognize" disabled>تعرّف على الصورة</button>
-<button id="say" class="secondary" disabled>🔊 استمع إلى الاسم</button>
-</div>
-<div id="status" role="status">افتح التطبيق من Safari عبر رابط HTTPS، ثم اسمح باستخدام الكاميرا. يمكنك أيضًا اختيار صورة من الجهاز.</div>
-<div id="answer" aria-live="polite">بانتظار صورة…</div>
+  <h2>📷 اِكْتَشِفِ الْمَحْصُولَ</h2>
+  <div class="actions">
+    <button id="start">تشغيل الكاميرا</button>
+    <button id="stop" class="secondary" disabled>إيقاف الكاميرا</button>
+    <label class="filelabel" for="photo">التقط صورة / اختر صورة</label>
+    <input id="photo" type="file" accept="image/*" capture="environment">
+  </div>
+  <video id="video" autoplay playsinline muted style="display:none"></video>
+  <img id="preview" alt="الصورة المختارة">
+  <div class="actions" style="margin-top:12px">
+    <button id="recognize" disabled>🤖 تعرّف على الصورة</button>
+    <button id="say" class="secondary" disabled>🔊 أعد النطق</button>
+  </div>
+  <div id="status" role="status" aria-live="polite">افتح الصفحة في Safari عبر HTTPS، واسمح باستخدام الكاميرا. يلزم اتصال بالإنترنت لتحميل نموذج التعرف أول مرة.</div>
+  <div id="answer" aria-live="polite">بانتظار صورة…</div>
+  <div class="result-grid">
+    <div class="result">العائلة<b id="family">—</b></div>
+    <div class="result">الموسم<b id="season">—</b></div>
+  </div>
 </section>
+
 <section class="panel">
-<h2>🌱 تَعَلَّمْ أَسْمَاءَ خَيْرَاتِ الْخَرِيفِ</h2>
-<div class="cards">
-<div class="item"><div class="emoji">🍎</div><strong>تُفَّاحٌ</strong></div>
-<div class="item"><div class="emoji">🍐</div><strong>إِجَّاصٌ</strong></div>
-<div class="item"><div class="emoji">🍇</div><strong>عِنَبٌ</strong></div>
-<div class="item"><div class="emoji">🍊</div><strong>بُرْتُقَالٌ</strong></div>
-<div class="item"><div class="emoji">🥕</div><strong>جَزَرٌ</strong></div>
-<div class="item"><div class="emoji">🎃</div><strong>قَرْعٌ</strong></div>
-<div class="item"><div class="emoji">🥔</div><strong>بَطَاطَا</strong></div>
-<div class="item"><div class="emoji">🧅</div><strong>بَصَلٌ</strong></div>
-</div>
-<small>ملاحظة: التعرّف الآلي تجريبي ويعتمد على نموذج عام؛ قد لا يميّز جميع المنتجات المحلية أو الأصناف المتشابهة بدقة.</small>
+  <h2>🌱 تَعَرَّفْ عَلَى خَيْرَاتِ الْخَرِيفِ</h2>
+  <div class="cards" id="catalog"></div>
+  <div class="warning" style="margin-top:12px">
+    <b>ملاحظة علمية:</b> موسم الإنتاج يختلف باختلاف الصنف والمنطقة والطقس. التصنيف هنا تعليمي وتقريبي وفق المواسم الشائعة في تونس، وليس تقويمًا فلاحيًا دقيقًا لكل ولاية.
+  </div>
 </section>
+
 <section class="panel">
-<h2>🤖 بِخُصُوصِ الرُّوبُوت</h2>
-<p style="line-height:1.8;margin:0">هذا النموذج يشغّل الكاميرا والتعرّف والنطق على جهاز iPad. لا يتحكّم حاليًا في روبوت Clementoni عبر Bluetooth؛ إذ يتطلّب ذلك دمج بروتوكول الاتصال الخاص بالروبوت في تطبيق أصلي متوافق.</p>
+  <h2>🤖 حالة الاتصال بروبوت Clementoni</h2>
+  <p style="line-height:1.8;margin:0">
+    تعمل هذه الصفحة على iPad للتصوير والتعرف والنطق. نجاح تطبيق Clementoni الرسمي في الاتصال بالروبوت يؤكد أن الروبوت والبلوتوث يعملان، لكنه لا يمنح صفحة Safari صلاحية استخدام اتصال التطبيق الرسمي.
+  </p>
+  <p class="note">
+    لا يوجد في هذه النسخة إرسال أوامر حركة إلى الروبوت بعد. يلزم بناء جسر اتصال أصلي متوافق مع Bluetooth LE، ثم اختبار بروتوكول أوامر الروبوت قبل تفعيل التحكم.
+  </p>
 </section>
 </main>
-<footer>نشاط تعليمي تفاعلي للأطفال</footer>
-<script>
-const startBtn=document.getElementById('start'), stopBtn=document.getElementById('stop');
-const video=document.getElementById('video'), photo=document.getElementById('photo');
-const preview=document.getElementById('preview'), recognize=document.getElementById('recognize');
-const say=document.getElementById('say'), statusBox=document.getElementById('status'), answer=document.getElementById('answer');
-let stream=null, model=null, currentName='', imageSource=null;
-function status(t){statusBox.textContent=t}
-async function loadModel(){
- if(model)return model;
- status('جارٍ تحميل نموذج التعرّف… يلزم الاتصال بالإنترنت أول مرة.');
- if(!window.mobilenet) throw new Error('تعذّر تحميل مكتبة التعرّف. تحقق من اتصال الإنترنت.');
- model=await mobilenet.load();
- return model;
-}
-startBtn.addEventListener('click',async()=>{
- try{
-  if(!navigator.mediaDevices?.getUserMedia){status('الكاميرا غير متاحة هنا. افتح الصفحة في Safari عبر رابط HTTPS، أو استخدم زر التقاط صورة.');return}
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-  video.srcObject=stream;video.style.display='block';preview.style.display='none';
-  await video.play();imageSource=video;recognize.disabled=false;stopBtn.disabled=false;
-  status('الكاميرا تعمل. وجّهها نحو ثمرة أو خضرة ثم اضغط «تعرّف على الصورة».');
- }catch(e){status('لم نتمكن من تشغيل الكاميرا: '+(e.message||e)+'. تأكد من فتح الرابط عبر HTTPS ومنح Safari إذن الكاميرا.')}
-});
-stopBtn.addEventListener('click',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display='none';stopBtn.disabled=true;status('تم إيقاف الكاميرا.')});
-photo.addEventListener('change',e=>{
- const file=e.target.files?.[0];if(!file)return;
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display='none';stopBtn.disabled=true;
- const url=URL.createObjectURL(file);preview.src=url;preview.style.display='block';imageSource=preview;recognize.disabled=false;
- status('تم اختيار الصورة. اضغط «تعرّف على الصورة».');
-});
-const map=[
- [/^Granny Smith|^Red Delicious|^apple/i,'تُفَّاحٌ','🍎'],
- [/^pear/i,'إِجَّاصٌ','🍐'],[/^fig/i,'تِينٌ','🟣'],[/^orange/i,'بُرْتُقَالٌ','🍊'],
- [/^banana/i,'مَوْزٌ','🍌'],[/^grape/i,'عِنَبٌ','🍇'],[/^strawberry/i,'فَرَاوِلَةٌ','🍓'],
- [/^pomegranate/i,'رُمَّانٌ','🔴'],[/^pumpkin|^butternut squash/i,'قَرْعٌ','🎃'],
- [/^carrot/i,'جَزَرٌ','🥕'],[/^cucumber/i,'خِيَارٌ','🥒'],[/^broccoli/i,'بْرُوكُلِي','🥦'],
- [/^cauliflower/i,'قَرْنَبِيطٌ','🥦'],[/^potato/i,'بَطَاطَا','🥔'],[/^onion/i,'بَصَلٌ','🧅'],
- [/^bell pepper/i,'فِلْفِلٌ','🫑'],[/^zucchini/i,'كُوسَةٌ','🥒'],[/^corn/i,'ذُرَةٌ','🌽']
-];
-recognize.addEventListener('click',async()=>{
- try{
-  if(!imageSource)return;
-  recognize.disabled=true;const m=await loadModel();
-  const predictions=await m.classify(imageSource);
-  const best=predictions[0];let found=map.find(x=>x[0].test(best.className));
-  currentName=found?found[1]:best.className;
-  answer.textContent=(found?found[2]+' ':'')+currentName;
-  say.disabled=false;
-  status='نتيجة النموذج: '+best.className+' — نسبة الثقة التقريبية: '+Math.round(best.probability*100)+'%.';
-  statusBox.textContent=status;
- }catch(e){status('تعذّر التعرّف: '+(e.message||e));}
- finally{recognize.disabled=false}
-});
-say.addEventListener('click',()=>{
- if(!currentName)return;
- if(!('speechSynthesis' in window)){status('النطق الصوتي غير مدعوم في هذا المتصفح.');return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(currentName);u.lang='ar';u.rate=.82;speechSynthesis.speak(u);
-});
-</script>
+<footer>نشاط تعليمي تفاعلي للأطفال – Cyber Robot</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const startBtn=$("start"), stopBtn=$("stop"), video=$("video"), photo=$("photo");
+const preview=$("preview"), recognize=$("recognize"), sayBtn=$("say");
+const statusBox=$("status"), answer=$("answer"), familyBox=$("family"), seasonBox=$("season");
+let stream=null, model=null, imageSource=null, lastSpeech="";
+
+function setStatus(message){ statusBox.textContent=message; }
+
+const products = [
+  // غلال شائعة في موسم الخريف التونسي
+  {name:"التفاح",say:"تُفَّاحٌ",emoji:"🍎",family:"الغلال",autumn:true,keys:/apple|granny smith|red delicious|golden delicious/i},
+  {name:"الإجاص",say:"إِجَّاصٌ",emoji:"🍐",family:"الغلال",autumn:true,keys:/pear/i},
+  {name:"العنب",say:"عِنَبٌ",emoji:"🍇",family:"الغلال",autumn:true,keys:/grape/i},
+  {name:"الرمان",say:"رُمَّانٌ",emoji:"🔴",family:"الغلال",autumn:true,keys:/pomegranate/i},
+  {name:"التين",say:"تِينٌ",emoji:"🟣",family:"الغلال",autumn:true,keys:/fig/i},
+  {name:"الزيتون",say:"زَيْتُونٌ",emoji:"🫒",family:"الغلال",autumn:true,keys:/olive/i},
+  {name:"البرتقال",say:"بُرْتُقَالٌ",emoji:"🍊",family:"الغلال",autumn:true,keys:/orange/i},
+  {name:"السفرجل",say:"سَفَرْجَلٌ",emoji:"🍐",family:"الغلال",autumn:true,keys:/quince/i},
+  {name:"الكاكي",say:"كَاكِي",emoji:"🟠",family:"الغلال",autumn:true,keys:/persimmon/i},
+  {name:"التمر",say:"تَمْرٌ",emoji:"🌴",family:"الغلال",autumn:true,keys:/date|dates/i},
+  // غلال أخرى
+  {name:"الموز",say:"مَوْزٌ",emoji:"🍌",family:"الغلال",autumn:false,keys:/banana/i},
+  {name:"الفراولة",say:"فَرَاوِلَةٌ",emoji:"🍓",family:"الغلال",autumn:false,keys:/strawberry/i},
+  {name:"الليمون",say:"لَيْمُونٌ",emoji:"🍋",family:"الغلال",autumn:false,keys:/lemon/i},
+  {name:"الخوخ",say:"خَوْخٌ",emoji:"🍑",family:"الغلال",autumn:false,keys:/peach/i},
+  {name:"الكرز",say:"كَرَزٌ",emoji:"🍒",family:"الغلال",autumn:false,keys:/cherry/i},
+  {name:"البطيخ",say:"بِطِّيخٌ",emoji:"🍉",family:"الغلال",autumn:false,keys:/watermelon/i},
+  {name:"الشمام",say:"شَمَّامٌ",emoji:"🍈",family:"الغلال",autumn:false,keys:/cantaloupe|muskmelon/i},
+  {name:"الأناناس",say:"أَنَانَاسٌ",emoji:"🍍",family:"الغلال",autumn:false,keys:/pineapple/i},
+  {name:"المانجو",say:"مَانْجُو",emoji:"🥭",family:"الغلال",autumn:false,keys:/mango/i},
+  // خضر خريفية شائعة
+  {name:"القرع",say:"قَرْعٌ",emoji:"🎃",family:"الخضر",autumn:true,keys:/pumpkin|butternut squash|acorn squash|spaghetti squash/i},
+  {name:"الجزر",say:"جَزَرٌ",emoji:"🥕",family:"الخضر",autumn:true,keys:/carrot/i},
+  {name:"البطاطا",say:"بَطَاطَا",emoji:"🥔",family:"الخضر",autumn:true,keys:/potato/i},
+  {name:"البصل",say:"بَصَلٌ",emoji:"🧅",family:"الخضر",autumn:true,keys:/onion/i},
+  {name:"الثوم",say:"ثُومٌ",emoji:"🧄",family:"الخضر",autumn:true,keys:/garlic/i},
+  {name:"السبانخ",say:"سَبَانِخُ",emoji:"🥬",family:"الخضر",autumn:true,keys:/spinach/i},
+  {name:"القرنبيط",say:"قَرْنَبِيطٌ",emoji:"🥦",family:"الخضر",autumn:true,keys:/cauliflower/i},
+  {name:"البروكلي",say:"بْرُوكُلِي",emoji:"🥦",family:"الخضر",autumn:true,keys:/broccoli/i},
+  {name:"اللفت",say:"لَفْتٌ",emoji:"🫜",family:"الخضر",autumn:true,keys:/turnip/i},
+  {name:"الفجل",say:"فُجْلٌ",emoji:"🔴",family:"الخضر",autumn:true,keys:/radish/i},
+  {name:"السلق",say:"سِلْقٌ",emoji:"🥬",family:"الخضر",autumn:true,keys:/chard/i},
+  {name:"الكرنب",say:"كُرُنْبٌ",emoji:"🥬",family:"الخضر",autumn:true,keys:/cabbage|head cabbage/i},
+  {name:"الخرشوف",say:"خَرْشُوفٌ",emoji:"🌱",family:"الخضر",autumn:true,keys:/artichoke/i},
+  {name:"الفطر",say:"فُطْرٌ",emoji:"🍄",family:"الخضر",autumn:true,keys:/mushroom/i},
+  // خضر أخرى
+  {name:"الخيار",say:"خِيَارٌ",emoji:"🥒",family:"الخضر",autumn:false,keys:/cucumber/i},
+  {name:"الطماطم",say:"طَمَاطِمُ",emoji:"🍅",family:"الخضر",autumn:false,keys:/tomato/i},
+  {name:"الفلفل",say:"فِلْفِلٌ",emoji:"🫑",family:"الخضر",autumn:false,keys:/bell pepper|capsicum/i},
+  {name:"الباذنجان",say:"بَاذِنْجَانٌ",emoji:"🍆",family:"الخضر",autumn:false,keys:/eggplant|aubergine/i},
+  {name:"الكوسة",say:"كُوسَةٌ",emoji:"🥒",family:"الخضر",autumn:false,keys:/zucchini|courgette/i},
+  {name:"الذرة",say:"ذُرَةٌ",emoji:"🌽",family:"الخضر",autumn:false,keys:/corn/i},
+  {name:"الجلبانة",say:"جِلْبَانَةٌ",emoji:"🫛",family:"الخضر",autumn:false,keys:/pea/i},
+  {name:"الخس",say:"خَسٌّ",emoji:"🥬",family:"الخضر",autumn:false,keys:/lettuce/i}
+];
+
+function renderCatalog(){
+  $("catalog").innerHTML=products.map(p =>
+    `<div class="item"><div class="emoji">${p.emoji}</div><strong>${p.name}</strong><small>${p.family} · ${p.autumn?"خريفي 🍂":"ليس ضمن قائمة الخريف"}</small></div>`
+  ).join("");
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)){setStatus("النطق الصوتي غير مدعوم في هذا المتصفح.");return;}
+  lastSpeech=text;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ar"; u.rate=.82; u.pitch=1;
+  speechSynthesis.speak(u);
+}
+
+async function loadModel(){
+  if(model) return model;
+  if(!window.mobilenet) throw new Error("لم يتم تحميل مكتبة التعرف. تحقق من الإنترنت ثم أعد فتح الصفحة.");
+  setStatus("جارٍ تحميل نموذج التعرف لأول مرة…");
+  model=await mobilenet.load({version:2,alpha:1.0});
+  return model;
+}
+
+function stopCamera(){
+  if(stream) stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+  video.pause();
+  video.srcObject=null;
+  video.style.display="none";
+  stopBtn.disabled=true;
+}
+
+startBtn.addEventListener("click",async()=>{
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setStatus("الكاميرا غير متاحة. افتح الموقع في Safari عبر HTTPS أو اختر صورة من الجهاز.");return;
+    }
+    stopCamera();
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}});
+    video.srcObject=stream;
+    video.style.display="block";
+    preview.style.display="none";
+    await video.play();
+    imageSource=video;
+    recognize.disabled=false;
+    stopBtn.disabled=false;
+    setStatus("الكاميرا تعمل. ضع ثمرة واحدة في وسط الصورة واضغط «تعرّف على الصورة».");
+  }catch(err){
+    setStatus("تعذر تشغيل الكاميرا: "+(err.message||err)+". تحقق من إذن الكاميرا في إعدادات Safari.");
+  }
+});
+
+stopBtn.addEventListener("click",()=>{
+  stopCamera();
+  setStatus("تم إيقاف الكاميرا.");
+});
+
+photo.addEventListener("change",event=>{
+  const file=event.target.files && event.target.files[0];
+  if(!file)return;
+  stopCamera();
+  const url=URL.createObjectURL(file);
+  preview.onload=()=>{if(imageSource && imageSource!==video && imageSource.src && imageSource.src.startsWith("blob:")) URL.revokeObjectURL(imageSource.src);};
+  preview.src=url;
+  preview.style.display="block";
+  imageSource=preview;
+  recognize.disabled=false;
+  setStatus("تم اختيار الصورة. اضغط «تعرّف على الصورة».");
+});
+
+function resetResult(){
+  answer.textContent="لم أتعرف على المنتوج بثقة كافية.";
+  familyBox.textContent="غير محدد";
+  seasonBox.textContent="غير محدد";
+  sayBtn.disabled=true;
+  lastSpeech="";
+}
+
+recognize.addEventListener("click",async()=>{
+  if(!imageSource)return;
+  recognize.disabled=true;
+  try{
+    const m=await loadModel();
+    setStatus("جارٍ تحليل الصورة…");
+    const predictions=await m.classify(imageSource,5);
+    const best=predictions[0];
+    const match=products.find(p=>p.keys.test(best.className));
+
+    if(!match || best.probability < 0.25){
+      resetResult();
+      const alternatives=predictions.slice(0,3).map(p=>p.className).join("، ");
+      setStatus("لم أجد تطابقًا موثوقًا مع قاعدة الخضر والغلال.\nأقرب أوصاف النموذج: "+alternatives+"\nجرّب تصوير منتوج واحد بخلفية بسيطة وإضاءة جيدة.");
+      return;
+    }
+
+    const seasonText=match.autumn
+      ?"نعم، من خيرات فصل الخريف."
+      :"لا، ليس ضمن خيرات فصل الخريف في هذا التصنيف التعليمي.";
+
+    const sentence=`هذه ${match.say}. تنتمي إلى عائلة ${match.family}. ${seasonText}`;
+    answer.textContent=`${match.emoji} ${match.name}`;
+    familyBox.textContent=match.family;
+    seasonBox.textContent=match.autumn?"نعم، خريفية 🍂":"لا";
+    setStatus(`تعرّف النموذج على: ${best.className}\nدرجة ثقة النموذج: ${Math.round(best.probability*100)}%.\n${sentence}`);
+    sayBtn.disabled=false;
+    speak(sentence);
+  }catch(err){
+    resetResult();
+    setStatus("تعذر التعرف: "+(err.message||err));
+  }finally{
+    recognize.disabled=false;
+  }
+});
+
+sayBtn.addEventListener("click",()=>{if(lastSpeech)speak(lastSpeech);});
+
+renderCatalog();
+</script>
 </body>
 </html>
