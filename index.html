@@ -154,14 +154,50 @@ function renderCatalog(){
   ).join("");
 }
 
-function speak(text){
-  if(!("speechSynthesis" in window)){setStatus("النطق الصوتي غير مدعوم في هذا المتصفح.");return;}
-  lastSpeech=text;
+
+function speakArabic(text) {
+  if (!("speechSynthesis" in window)) {
+    setStatus("النطق الصوتي غير مدعوم.");
+    return;
+  }
+
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="ar"; u.rate=.82; u.pitch=1;
-  speechSynthesis.speak(u);
+
+  function pronounce() {
+    const voices = speechSynthesis.getVoices();
+
+    // البحث عن صوت عربي حقيقي
+    const arabicVoice = voices.find(v =>
+      v.lang && v.lang.toLowerCase().startsWith("ar")
+    );
+
+    if (!arabicVoice) {
+      setStatus(
+        "لم نعثر على صوت عربي في الجهاز. " +
+        "يرجى التحقق من الأصوات العربية في إعدادات iPad."
+      );
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.voice = arabicVoice;
+    utterance.lang = arabicVoice.lang;
+    utterance.rate = 0.78;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    speechSynthesis.speak(utterance);
+  }
+
+  // انتظار تحميل قائمة الأصوات
+  if (speechSynthesis.getVoices().length > 0) {
+    pronounce();
+  } else {
+    speechSynthesis.onvoiceschanged = pronounce;
+  }
 }
+
 
 async function loadModel(){
   if(model) return model;
