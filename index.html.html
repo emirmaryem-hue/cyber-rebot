@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خبير خيرات الخريف – Cyber Robot</title>
+<style>
+:root{--navy:#16324f;--blue:#2878a8;--mint:#eaf7f2;--gold:#e6b84a;--ink:#203040}
+*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;padding:22px 16px;text-align:center}
+h1{font-size:clamp(23px,5vw,34px);margin:0 0 8px}header p{margin:0;line-height:1.7}
+main{max-width:850px;margin:18px auto;padding:0 14px}
+.panel{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 20px #18324a12}
+h2{font-size:20px;color:var(--navy);margin:0 0 12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button,.filelabel{border:0;border-radius:12px;padding:13px 17px;background:var(--blue);color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8f1f7;color:var(--navy)}button:disabled{opacity:.55;cursor:not-allowed}
+input[type=file]{display:none}
+#preview{width:100%;max-height:380px;object-fit:contain;background:#eaf0f4;border-radius:14px;margin-top:12px;display:none}
+#status{background:var(--mint);padding:12px;border-radius:12px;line-height:1.7;margin-top:12px;min-height:48px}
+#answer{font-size:25px;font-weight:bold;color:var(--navy);text-align:center;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.item{border:1px solid #e1eaf0;border-radius:14px;padding:12px;text-align:center;background:#fbfdff}
+.emoji{font-size:38px}.item strong{display:block;margin-top:6px}
+small{color:#617487;line-height:1.6;display:block;margin-top:8px}
+footer{text-align:center;color:#617487;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🍂 خَبِيرُ خَيْرَاتِ الْخَرِيفِ 🍎</h1>
+<p>تَعَرَّفْ عَلَى الْخُضَرِ وَالْغِلَالِ وَاسْتَمِعْ إِلَى أَسْمَائِهَا بِالْعَرَبِيَّةِ</p>
+</header>
+<main>
+<section class="panel">
+<h2>📷 اِكْتَشِفِ الْمَحْصُولَ</h2>
+<div class="actions">
+<button id="start">تشغيل الكاميرا</button>
+<button id="stop" class="secondary" disabled>إيقاف الكاميرا</button>
+<label class="filelabel" for="photo">التقط صورة / اختر صورة</label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+</div>
+<video id="video" autoplay playsinline style="display:none;width:100%;max-height:380px;border-radius:14px;margin-top:12px"></video>
+<canvas id="canvas" hidden></canvas>
+<img id="preview" alt="الصورة المختارة">
+<div class="actions" style="margin-top:12px">
+<button id="recognize" disabled>تعرّف على الصورة</button>
+<button id="say" class="secondary" disabled>🔊 استمع إلى الاسم</button>
+</div>
+<div id="status" role="status">افتح التطبيق من Safari عبر رابط HTTPS، ثم اسمح باستخدام الكاميرا. يمكنك أيضًا اختيار صورة من الجهاز.</div>
+<div id="answer" aria-live="polite">بانتظار صورة…</div>
+</section>
+<section class="panel">
+<h2>🌱 تَعَلَّمْ أَسْمَاءَ خَيْرَاتِ الْخَرِيفِ</h2>
+<div class="cards">
+<div class="item"><div class="emoji">🍎</div><strong>تُفَّاحٌ</strong></div>
+<div class="item"><div class="emoji">🍐</div><strong>إِجَّاصٌ</strong></div>
+<div class="item"><div class="emoji">🍇</div><strong>عِنَبٌ</strong></div>
+<div class="item"><div class="emoji">🍊</div><strong>بُرْتُقَالٌ</strong></div>
+<div class="item"><div class="emoji">🥕</div><strong>جَزَرٌ</strong></div>
+<div class="item"><div class="emoji">🎃</div><strong>قَرْعٌ</strong></div>
+<div class="item"><div class="emoji">🥔</div><strong>بَطَاطَا</strong></div>
+<div class="item"><div class="emoji">🧅</div><strong>بَصَلٌ</strong></div>
+</div>
+<small>ملاحظة: التعرّف الآلي تجريبي ويعتمد على نموذج عام؛ قد لا يميّز جميع المنتجات المحلية أو الأصناف المتشابهة بدقة.</small>
+</section>
+<section class="panel">
+<h2>🤖 بِخُصُوصِ الرُّوبُوت</h2>
+<p style="line-height:1.8;margin:0">هذا النموذج يشغّل الكاميرا والتعرّف والنطق على جهاز iPad. لا يتحكّم حاليًا في روبوت Clementoni عبر Bluetooth؛ إذ يتطلّب ذلك دمج بروتوكول الاتصال الخاص بالروبوت في تطبيق أصلي متوافق.</p>
+</section>
+</main>
+<footer>نشاط تعليمي تفاعلي للأطفال</footer>
+<script>
+const startBtn=document.getElementById('start'), stopBtn=document.getElementById('stop');
+const video=document.getElementById('video'), photo=document.getElementById('photo');
+const preview=document.getElementById('preview'), recognize=document.getElementById('recognize');
+const say=document.getElementById('say'), statusBox=document.getElementById('status'), answer=document.getElementById('answer');
+let stream=null, model=null, currentName='', imageSource=null;
+function status(t){statusBox.textContent=t}
+async function loadModel(){
+ if(model)return model;
+ status('جارٍ تحميل نموذج التعرّف… يلزم الاتصال بالإنترنت أول مرة.');
+ if(!window.mobilenet) throw new Error('تعذّر تحميل مكتبة التعرّف. تحقق من اتصال الإنترنت.');
+ model=await mobilenet.load();
+ return model;
+}
+startBtn.addEventListener('click',async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){status('الكاميرا غير متاحة هنا. افتح الصفحة في Safari عبر رابط HTTPS، أو استخدم زر التقاط صورة.');return}
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  video.srcObject=stream;video.style.display='block';preview.style.display='none';
+  await video.play();imageSource=video;recognize.disabled=false;stopBtn.disabled=false;
+  status('الكاميرا تعمل. وجّهها نحو ثمرة أو خضرة ثم اضغط «تعرّف على الصورة».');
+ }catch(e){status('لم نتمكن من تشغيل الكاميرا: '+(e.message||e)+'. تأكد من فتح الرابط عبر HTTPS ومنح Safari إذن الكاميرا.')}
+});
+stopBtn.addEventListener('click',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display='none';stopBtn.disabled=true;status('تم إيقاف الكاميرا.')});
+photo.addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display='none';stopBtn.disabled=true;
+ const url=URL.createObjectURL(file);preview.src=url;preview.style.display='block';imageSource=preview;recognize.disabled=false;
+ status('تم اختيار الصورة. اضغط «تعرّف على الصورة».');
+});
+const map=[
+ [/^Granny Smith|^Red Delicious|^apple/i,'تُفَّاحٌ','🍎'],
+ [/^pear/i,'إِجَّاصٌ','🍐'],[/^fig/i,'تِينٌ','🟣'],[/^orange/i,'بُرْتُقَالٌ','🍊'],
+ [/^banana/i,'مَوْزٌ','🍌'],[/^grape/i,'عِنَبٌ','🍇'],[/^strawberry/i,'فَرَاوِلَةٌ','🍓'],
+ [/^pomegranate/i,'رُمَّانٌ','🔴'],[/^pumpkin|^butternut squash/i,'قَرْعٌ','🎃'],
+ [/^carrot/i,'جَزَرٌ','🥕'],[/^cucumber/i,'خِيَارٌ','🥒'],[/^broccoli/i,'بْرُوكُلِي','🥦'],
+ [/^cauliflower/i,'قَرْنَبِيطٌ','🥦'],[/^potato/i,'بَطَاطَا','🥔'],[/^onion/i,'بَصَلٌ','🧅'],
+ [/^bell pepper/i,'فِلْفِلٌ','🫑'],[/^zucchini/i,'كُوسَةٌ','🥒'],[/^corn/i,'ذُرَةٌ','🌽']
+];
+recognize.addEventListener('click',async()=>{
+ try{
+  if(!imageSource)return;
+  recognize.disabled=true;const m=await loadModel();
+  const predictions=await m.classify(imageSource);
+  const best=predictions[0];let found=map.find(x=>x[0].test(best.className));
+  currentName=found?found[1]:best.className;
+  answer.textContent=(found?found[2]+' ':'')+currentName;
+  say.disabled=false;
+  status='نتيجة النموذج: '+best.className+' — نسبة الثقة التقريبية: '+Math.round(best.probability*100)+'%.';
+  statusBox.textContent=status;
+ }catch(e){status('تعذّر التعرّف: '+(e.message||e));}
+ finally{recognize.disabled=false}
+});
+say.addEventListener('click',()=>{
+ if(!currentName)return;
+ if(!('speechSynthesis' in window)){status('النطق الصوتي غير مدعوم في هذا المتصفح.');return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(currentName);u.lang='ar';u.rate=.82;speechSynthesis.speak(u);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
+</body>
+</html>
