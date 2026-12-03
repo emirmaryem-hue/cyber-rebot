@@ -59,7 +59,7 @@ footer{text-align:center;color:#617487;padding:20px;font-size:13px}
     <button id="recognize" disabled>🤖 تعرّف على الصورة</button>
     <button id="say" class="secondary" disabled>🔊 أعد النطق</button>
   </div>
-  <div id="status" role="status" aria-live="polite">افتح الصفحة في Safari عبر HTTPS، واسمح باستخدام الكاميرا. يلزم اتصال بالإنترنت لتحميل نموذج التعرف أول مرة.</div>
+  <div id="status" role="status" aria-live="polite">افتح الصفحة في Safari عبر HTTPS واسمح بالكاميرا. يلزم تثبيت النموذج المدرّب داخل مجلد model قبل بدء التعرف.</div>
   <div id="answer" aria-live="polite">بانتظار صورة…</div>
   <div class="result-grid">
     <div class="result">العائلة<b id="family">—</b></div>
@@ -68,10 +68,10 @@ footer{text-align:center;color:#617487;padding:20px;font-size:13px}
 </section>
 
 <section class="panel">
-  <h2>🌱 تَعَرَّفْ عَلَى خَيْرَاتِ الْخَرِيفِ</h2>
+  <h2>🌱 الأصناف الثمانية التي يتعرف عليها النموذج</h2>
   <div class="cards" id="catalog"></div>
   <div class="warning" style="margin-top:12px">
-    <b>ملاحظة علمية:</b> موسم الإنتاج يختلف باختلاف الصنف والمنطقة والطقس. التصنيف هنا تعليمي وتقريبي وفق المواسم الشائعة في تونس، وليس تقويمًا فلاحيًا دقيقًا لكل ولاية.
+    <b>ملاحظة:</b> يقتصر هذا النموذج على الرمان والتفاح والإجاص والسفرجل والبرتقال والقرع والبصل والتمر. إذا لم يتأكد من الصنف، سيطلب إعادة التصوير بدل تخمين الاسم.
   </div>
 </section>
 
@@ -81,14 +81,15 @@ footer{text-align:center;color:#617487;padding:20px;font-size:13px}
     تعمل هذه الصفحة على iPad للتصوير والتعرف والنطق. نجاح تطبيق Clementoni الرسمي في الاتصال بالروبوت يؤكد أن الروبوت والبلوتوث يعملان، لكنه لا يمنح صفحة Safari صلاحية استخدام اتصال التطبيق الرسمي.
   </p>
   <p class="note">
-    لا يوجد في هذه النسخة إرسال أوامر حركة إلى الروبوت بعد. يلزم بناء جسر اتصال أصلي متوافق مع Bluetooth LE، ثم اختبار بروتوكول أوامر الروبوت قبل تفعيل التحكم.
+    هذه الصفحة مسؤولة عن التصوير والتعرف والنطق فقط. لم يُفعّل إرسال أوامر حركة إلى الروبوت. يتطلب ذلك جسر اتصال أصليًا متوافقًا مع Bluetooth LE واختبار بروتوكول الروبوت.
   </p>
 </section>
 </main>
 <footer>نشاط تعليمي تفاعلي للأطفال – Cyber Robot</footer>
 
+<!-- Teachable Machine image model: ضع ملفات النموذج المدرّب داخل مجلد model بجانب index.html -->
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
 <script>
 "use strict";
 
@@ -96,115 +97,61 @@ const $ = id => document.getElementById(id);
 const startBtn=$("start"), stopBtn=$("stop"), video=$("video"), photo=$("photo");
 const preview=$("preview"), recognize=$("recognize"), sayBtn=$("say");
 const statusBox=$("status"), answer=$("answer"), familyBox=$("family"), seasonBox=$("season");
+
+const MODEL_URL = "./model/";
+const MIN_CONFIDENCE = 0.72;
+const MIN_GAP = 0.12;
+
 let stream=null, model=null, imageSource=null, lastSpeech="";
+let currentObjectUrl=null;
+
+const products = [
+  {name:"الرمان", say:"هَذِهِ رُمَّانَةٌ", emoji:"🔴", family:"الغلال", autumn:true, labels:["الرمان","رمان","pomegranate"]},
+  {name:"التفاح", say:"هَذِهِ تُفَّاحَةٌ", emoji:"🍎", family:"الغلال", autumn:true, labels:["التفاح","تفاح","apple"]},
+  {name:"الإجاص", say:"هَذِهِ ثَمَرَةُ إِجَّاصٍ", emoji:"🍐", family:"الغلال", autumn:true, labels:["الإجاص","اجاص","الكمثرى","pear"]},
+  {name:"السفرجل", say:"هَذِهِ ثَمَرَةُ سَفَرْجَلٍ", emoji:"🍐", family:"الغلال", autumn:true, labels:["السفرجل","سفرجل","quince"]},
+  {name:"البرتقال", say:"هَذِهِ بُرْتُقَالَةٌ", emoji:"🍊", family:"الغلال", autumn:true, labels:["البرتقال","برتقال","orange"]},
+  {name:"القرع", say:"هَذَا قَرْعٌ", emoji:"🎃", family:"الخضر", autumn:true, labels:["القرع","قرع","pumpkin"]},
+  {name:"البصل", say:"هَذَا بَصَلٌ", emoji:"🧅", family:"الخضر", autumn:true, labels:["البصل","بصل","onion"]},
+  {name:"التمر", say:"هَذَا تَمْرٌ", emoji:"🌴", family:"الغلال", autumn:true, labels:["التمر","تمر","dates","date"]}
+];
 
 function setStatus(message){ statusBox.textContent=message; }
 
-const products = [
-  // غلال شائعة في موسم الخريف التونسي
-  {name:"التفاح",say:"تُفَّاحٌ",emoji:"🍎",family:"الغلال",autumn:true,keys:/apple|granny smith|red delicious|golden delicious/i},
-  {name:"الإجاص",say:"إِجَّاصٌ",emoji:"🍐",family:"الغلال",autumn:true,keys:/pear/i},
-  {name:"العنب",say:"عِنَبٌ",emoji:"🍇",family:"الغلال",autumn:true,keys:/grape/i},
-  {name:"الرمان",say:"رُمَّانٌ",emoji:"🔴",family:"الغلال",autumn:true,keys:/pomegranate/i},
-  {name:"التين",say:"تِينٌ",emoji:"🟣",family:"الغلال",autumn:true,keys:/fig/i},
-  {name:"الزيتون",say:"زَيْتُونٌ",emoji:"🫒",family:"الغلال",autumn:true,keys:/olive/i},
-  {name:"البرتقال",say:"بُرْتُقَالٌ",emoji:"🍊",family:"الغلال",autumn:true,keys:/orange/i},
-  {name:"السفرجل",say:"سَفَرْجَلٌ",emoji:"🍐",family:"الغلال",autumn:true,keys:/quince/i},
-  {name:"الكاكي",say:"كَاكِي",emoji:"🟠",family:"الغلال",autumn:true,keys:/persimmon/i},
-  {name:"التمر",say:"تَمْرٌ",emoji:"🌴",family:"الغلال",autumn:true,keys:/date|dates/i},
-  // غلال أخرى
-  {name:"الموز",say:"مَوْزٌ",emoji:"🍌",family:"الغلال",autumn:false,keys:/banana/i},
-  {name:"الفراولة",say:"فَرَاوِلَةٌ",emoji:"🍓",family:"الغلال",autumn:false,keys:/strawberry/i},
-  {name:"الليمون",say:"لَيْمُونٌ",emoji:"🍋",family:"الغلال",autumn:false,keys:/lemon/i},
-  {name:"الخوخ",say:"خَوْخٌ",emoji:"🍑",family:"الغلال",autumn:false,keys:/peach/i},
-  {name:"الكرز",say:"كَرَزٌ",emoji:"🍒",family:"الغلال",autumn:false,keys:/cherry/i},
-  {name:"البطيخ",say:"بِطِّيخٌ",emoji:"🍉",family:"الغلال",autumn:false,keys:/watermelon/i},
-  {name:"الشمام",say:"شَمَّامٌ",emoji:"🍈",family:"الغلال",autumn:false,keys:/cantaloupe|muskmelon/i},
-  {name:"الأناناس",say:"أَنَانَاسٌ",emoji:"🍍",family:"الغلال",autumn:false,keys:/pineapple/i},
-  {name:"المانجو",say:"مَانْجُو",emoji:"🥭",family:"الغلال",autumn:false,keys:/mango/i},
-  // خضر خريفية شائعة
-  {name:"القرع",say:"قَرْعٌ",emoji:"🎃",family:"الخضر",autumn:true,keys:/pumpkin|butternut squash|acorn squash|spaghetti squash/i},
-  {name:"الجزر",say:"جَزَرٌ",emoji:"🥕",family:"الخضر",autumn:true,keys:/carrot/i},
-  {name:"البطاطا",say:"بَطَاطَا",emoji:"🥔",family:"الخضر",autumn:true,keys:/potato/i},
-  {name:"البصل",say:"بَصَلٌ",emoji:"🧅",family:"الخضر",autumn:true,keys:/onion/i},
-  {name:"الثوم",say:"ثُومٌ",emoji:"🧄",family:"الخضر",autumn:true,keys:/garlic/i},
-  {name:"السبانخ",say:"سَبَانِخُ",emoji:"🥬",family:"الخضر",autumn:true,keys:/spinach/i},
-  {name:"القرنبيط",say:"قَرْنَبِيطٌ",emoji:"🥦",family:"الخضر",autumn:true,keys:/cauliflower/i},
-  {name:"البروكلي",say:"بْرُوكُلِي",emoji:"🥦",family:"الخضر",autumn:true,keys:/broccoli/i},
-  {name:"اللفت",say:"لَفْتٌ",emoji:"🫜",family:"الخضر",autumn:true,keys:/turnip/i},
-  {name:"الفجل",say:"فُجْلٌ",emoji:"🔴",family:"الخضر",autumn:true,keys:/radish/i},
-  {name:"السلق",say:"سِلْقٌ",emoji:"🥬",family:"الخضر",autumn:true,keys:/chard/i},
-  {name:"الكرنب",say:"كُرُنْبٌ",emoji:"🥬",family:"الخضر",autumn:true,keys:/cabbage|head cabbage/i},
-  {name:"الخرشوف",say:"خَرْشُوفٌ",emoji:"🌱",family:"الخضر",autumn:true,keys:/artichoke/i},
-  {name:"الفطر",say:"فُطْرٌ",emoji:"🍄",family:"الخضر",autumn:true,keys:/mushroom/i},
-  // خضر أخرى
-  {name:"الخيار",say:"خِيَارٌ",emoji:"🥒",family:"الخضر",autumn:false,keys:/cucumber/i},
-  {name:"الطماطم",say:"طَمَاطِمُ",emoji:"🍅",family:"الخضر",autumn:false,keys:/tomato/i},
-  {name:"الفلفل",say:"فِلْفِلٌ",emoji:"🫑",family:"الخضر",autumn:false,keys:/bell pepper|capsicum/i},
-  {name:"الباذنجان",say:"بَاذِنْجَانٌ",emoji:"🍆",family:"الخضر",autumn:false,keys:/eggplant|aubergine/i},
-  {name:"الكوسة",say:"كُوسَةٌ",emoji:"🥒",family:"الخضر",autumn:false,keys:/zucchini|courgette/i},
-  {name:"الذرة",say:"ذُرَةٌ",emoji:"🌽",family:"الخضر",autumn:false,keys:/corn/i},
-  {name:"الجلبانة",say:"جِلْبَانَةٌ",emoji:"🫛",family:"الخضر",autumn:false,keys:/pea/i},
-  {name:"الخس",say:"خَسٌّ",emoji:"🥬",family:"الخضر",autumn:false,keys:/lettuce/i}
-];
+function normalizeLabel(value){
+  return String(value || "").trim().toLowerCase()
+    .replace(/[ًٌٍَُِّْـ]/g,"")
+    .replace(/\s+/g," ");
+}
+
+function findProduct(className){
+  const label=normalizeLabel(className);
+  return products.find(p=>p.labels.some(x=>normalizeLabel(x)===label)) || null;
+}
 
 function renderCatalog(){
   $("catalog").innerHTML=products.map(p =>
-    `<div class="item"><div class="emoji">${p.emoji}</div><strong>${p.name}</strong><small>${p.family} · ${p.autumn?"خريفي 🍂":"ليس ضمن قائمة الخريف"}</small></div>`
+    `<div class="item"><div class="emoji">${p.emoji}</div><strong>${p.name}</strong><small>${p.family} · من خيرات الخريف 🍂</small></div>`
   ).join("");
 }
 
-
-function speakArabic(text) {
-  if (!("speechSynthesis" in window)) {
-    setStatus("النطق الصوتي غير مدعوم.");
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  function pronounce() {
-    const voices = speechSynthesis.getVoices();
-
-    // البحث عن صوت عربي حقيقي
-    const arabicVoice = voices.find(v =>
-      v.lang && v.lang.toLowerCase().startsWith("ar")
-    );
-
-    if (!arabicVoice) {
-      setStatus(
-        "لم نعثر على صوت عربي في الجهاز. " +
-        "يرجى التحقق من الأصوات العربية في إعدادات iPad."
-      );
-      return;
-    }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    utterance.voice = arabicVoice;
-    utterance.lang = arabicVoice.lang;
-    utterance.rate = 0.78;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-
-    speechSynthesis.speak(utterance);
-  }
-
-  // انتظار تحميل قائمة الأصوات
-  if (speechSynthesis.getVoices().length > 0) {
-    pronounce();
-  } else {
-    speechSynthesis.onvoiceschanged = pronounce;
-  }
+function resetResult(message="لم أتعرف على الصنف بثقة كافية."){
+  answer.textContent=message;
+  familyBox.textContent="غير محدد";
+  seasonBox.textContent="غير محدد";
+  sayBtn.disabled=true;
+  lastSpeech="";
 }
-
 
 async function loadModel(){
   if(model) return model;
-  if(!window.mobilenet) throw new Error("لم يتم تحميل مكتبة التعرف. تحقق من الإنترنت ثم أعد فتح الصفحة.");
-  setStatus("جارٍ تحميل نموذج التعرف لأول مرة…");
-  model=await mobilenet.load({version:2,alpha:1.0});
-  return model;
+  setStatus("جارٍ تحميل نموذج الأصناف الثمانية…");
+  try{
+    model=await tmImage.load(MODEL_URL+"model.json", MODEL_URL+"metadata.json");
+    return model;
+  }catch(err){
+    throw new Error("لم أجد النموذج المدرّب. يجب رفع model.json وmetadata.json وملف الأوزان داخل مجلد model بجانب index.html.");
+  }
 }
 
 function stopCamera(){
@@ -219,10 +166,13 @@ function stopCamera(){
 startBtn.addEventListener("click",async()=>{
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      setStatus("الكاميرا غير متاحة. افتح الموقع في Safari عبر HTTPS أو اختر صورة من الجهاز.");return;
+      setStatus("الكاميرا غير متاحة. افتح الموقع في Safari عبر HTTPS أو اختر صورة من الجهاز."); return;
     }
     stopCamera();
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}});
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:"environment"}, width:{ideal:640}, height:{ideal:480}}
+    });
     video.srcObject=stream;
     video.style.display="block";
     preview.style.display="none";
@@ -230,7 +180,8 @@ startBtn.addEventListener("click",async()=>{
     imageSource=video;
     recognize.disabled=false;
     stopBtn.disabled=false;
-    setStatus("الكاميرا تعمل. ضع ثمرة واحدة في وسط الصورة واضغط «تعرّف على الصورة».");
+    resetResult("بانتظار التعرف…");
+    setStatus("الكاميرا تعمل. ضع صنفًا واحدًا كاملًا في وسط الصورة، ثم اضغط «تعرّف على الصورة».");
   }catch(err){
     setStatus("تعذر تشغيل الكاميرا: "+(err.message||err)+". تحقق من إذن الكاميرا في إعدادات Safari.");
   }
@@ -245,21 +196,38 @@ photo.addEventListener("change",event=>{
   const file=event.target.files && event.target.files[0];
   if(!file)return;
   stopCamera();
-  const url=URL.createObjectURL(file);
-  preview.onload=()=>{if(imageSource && imageSource!==video && imageSource.src && imageSource.src.startsWith("blob:")) URL.revokeObjectURL(imageSource.src);};
-  preview.src=url;
+  if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+  currentObjectUrl=URL.createObjectURL(file);
+  preview.onload=()=>{
+    imageSource=preview;
+    recognize.disabled=false;
+    resetResult("الصورة جاهزة للتعرّف.");
+    setStatus("تم اختيار الصورة. اضغط «تعرّف على الصورة».");
+  };
+  preview.onerror=()=>setStatus("تعذر فتح الصورة المختارة. جرّب صورة أخرى.");
+  preview.src=currentObjectUrl;
   preview.style.display="block";
-  imageSource=preview;
-  recognize.disabled=false;
-  setStatus("تم اختيار الصورة. اضغط «تعرّف على الصورة».");
 });
 
-function resetResult(){
-  answer.textContent="لم أتعرف على المنتوج بثقة كافية.";
-  familyBox.textContent="غير محدد";
-  seasonBox.textContent="غير محدد";
-  sayBtn.disabled=true;
-  lastSpeech="";
+function speakArabic(text){
+  if(!("speechSynthesis" in window)){
+    setStatus("التعرّف ناجح، لكن النطق الصوتي غير مدعوم في هذا المتصفح.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const voices=speechSynthesis.getVoices();
+  const voice=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("ar"));
+  if(!voice){
+    setStatus("تم التعرف على الصنف. لا يظهر صوت عربي متاح في Safari حاليًا؛ فعّل أو نزّل صوتًا عربيًا من إعدادات iPad ثم اضغط «أعد النطق».");
+    return;
+  }
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.voice=voice;
+  utterance.lang=voice.lang;
+  utterance.rate=0.78;
+  utterance.pitch=1;
+  utterance.volume=1;
+  speechSynthesis.speak(utterance);
 }
 
 recognize.addEventListener("click",async()=>{
@@ -267,38 +235,50 @@ recognize.addEventListener("click",async()=>{
   recognize.disabled=true;
   try{
     const m=await loadModel();
-    setStatus("جارٍ تحليل الصورة…");
-    const predictions=await m.classify(imageSource,5);
-    const best=predictions[0];
-    const match=products.find(p=>p.keys.test(best.className));
+    setStatus("جارٍ تحليل الصورة بالنموذج المدرّب…");
+    const predictions=await m.predict(imageSource);
+    predictions.sort((a,b)=>b.probability-a.probability);
 
-    if(!match || best.probability < 0.25){
-      resetResult();
-      const alternatives=predictions.slice(0,3).map(p=>p.className).join("، ");
-      setStatus("لم أجد تطابقًا موثوقًا مع قاعدة الخضر والغلال.\nأقرب أوصاف النموذج: "+alternatives+"\nجرّب تصوير منتوج واحد بخلفية بسيطة وإضاءة جيدة.");
+    const best=predictions[0];
+    const second=predictions[1] || {probability:0};
+    const match=findProduct(best.className);
+    const gap=best.probability-second.probability;
+
+    if(!match || best.probability<MIN_CONFIDENCE || gap<MIN_GAP){
+      resetResult("لم أتمكن من تحديد الصنف بثقة.");
+      const alternatives=predictions.slice(0,3)
+        .map(p=>`${p.className}: ${Math.round(p.probability*100)}%`).join("، ");
+      setStatus("لم أجد تطابقًا كافيًا مع الأصناف الثمانية. لا أريد تخمين الاسم.\\nأقرب النتائج: "+alternatives+"\\nقرّب الكاميرا من الصنف، واستعمل إضاءة جيدة وخلفية غير مزدحمة.");
       return;
     }
 
     const seasonText=match.autumn
-      ?"نعم، من خيرات فصل الخريف."
-      :"لا، ليس ضمن خيرات فصل الخريف في هذا التصنيف التعليمي.";
-
-    const sentence=`هذه ${match.say}. تنتمي إلى عائلة ${match.family}. ${seasonText}`;
+      ?"وَهُوَ مِنْ خَيْرَاتِ فَصْلِ الْخَرِيفِ."
+      :"";
+    const sentence=`${match.say}. هُوَ مِنْ عَائِلَةِ ${match.family}. ${seasonText}`;
     answer.textContent=`${match.emoji} ${match.name}`;
     familyBox.textContent=match.family;
-    seasonBox.textContent=match.autumn?"نعم، خريفية 🍂":"لا";
-    setStatus(`تعرّف النموذج على: ${best.className}\nدرجة ثقة النموذج: ${Math.round(best.probability*100)}%.\n${sentence}`);
+    seasonBox.textContent="من خيرات الخريف 🍂";
+    lastSpeech=sentence;
     sayBtn.disabled=false;
-    speak(sentence);
+    setStatus(`تعرّف النموذج على: ${match.name}\\nدرجة الثقة: ${Math.round(best.probability*100)}%.`);
+    speakArabic(sentence);
   }catch(err){
-    resetResult();
-    setStatus("تعذر التعرف: "+(err.message||err));
+    resetResult("تعذر إتمام التعرّف.");
+    setStatus("مشكلة في النموذج: "+(err.message||err));
   }finally{
     recognize.disabled=false;
   }
 });
 
-sayBtn.addEventListener("click",()=>{if(lastSpeech)speak(lastSpeech);});
+sayBtn.addEventListener("click",()=>{
+  if(lastSpeech) speakArabic(lastSpeech);
+});
+
+if("speechSynthesis" in window){
+  // Safari قد يحمّل قائمة الأصوات بعد فتح الصفحة.
+  speechSynthesis.onvoiceschanged=()=>{};
+}
 
 renderCatalog();
 </script>
